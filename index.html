@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Chi Vuol Essere Milio-Amato? 💖</title>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <style>
+    :root {
+      --primary-red: #a4161a;
+      --bright-red: #e5383b;
+      --dark-red: #660708;
+      --deep-bg: #0b090a;
+      --card-bg: #161a1d;
+      --text-color: #ffffff;
+      --gold: #ffb703;
+      --gold-dark: #fb8500;
+      --parchment: #f4ebd9;
+      --parchment-border: #d8c2b0;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--deep-bg);
+      color: var(--text-color);
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* CONTAINER MOBILE */
+    .app-viewport {
+      width: 100%;
+      max-width: 430px;
+      height: 100%;
+      max-height: 932px;
+      position: relative;
+      background: var(--deep-bg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px;
+      overflow: hidden;
+    }
+
+    .screen {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      position: absolute;
+      top: 0;
+      left: 0;
+      padding: 25px;
+      box-sizing: border-box;
+      transition: opacity 0.4s ease;
+    }
+
+    .hidden {
+      display: none !important;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* SIPARIO TEATRALE */
+    .curtain-container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 20000;
+      display: flex;
+      cursor: pointer;
+    }
+
+    .curtain-panel {
+      width: 50%;
+      height: 100%;
+      position: relative;
+      transition: transform 1s cubic-bezier(0.77, 0, 0.175, 1);
+      background: linear-gradient(90deg, 
+        #38040e 0%, 
+        #660708 15%, 
+        #a4161a 30%, 
+        #e5383b 45%, 
+        #a4161a 60%, 
+        #660708 80%, 
+        #38040e 100%
+      );
+      background-size: 70px 100%;
+      box-shadow: inset 0 0 40px rgba(0,0,0,0.8);
+    }
+
+    .curtain-left { transform: translateX(0); border-right: 2px solid #200005; }
+    .curtain-right { transform: translateX(0); border-left: 2px solid #200005; }
+
+    .curtain-container.open .curtain-left { transform: translateX(-100%); }
+    .curtain-container.open .curtain-right { transform: translateX(100%); }
+
+    .curtain-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: #ffffff;
+      font-size: 2.8rem;
+      font-weight: 900;
+      letter-spacing: 4px;
+      text-shadow: 0 4px 15px rgba(0,0,0,0.9), 0 0 25px rgba(255,255,255,0.3);
+      z-index: 20001;
+      text-align: center;
+      width: 100%;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+
+    .tap-hint-white {
+      font-size: 0.85rem;
+      color: rgba(255, 255, 255, 0.85);
+      font-weight: 400;
+      letter-spacing: 1px;
+      margin-top: 15px;
+      animation: blink 1.5s infinite;
+      text-transform: uppercase;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 0.3; }
+      50% { opacity: 1; }
+    }
+
+    /* MACCHINA DA SCRIVERE */
+    .typewriter-box {
+      font-size: 1.1rem;
+      line-height: 1.6;
+      color: var(--text-color);
+      min-height: 240px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      white-space: pre-wrap;
+      padding: 0 10px;
+    }
+
+    .intro-main { font-size: 1.25rem; font-weight: 900; color: var(--text-color); letter-spacing: 1px; }
+    .intro-sub { font-size: 1.1rem; font-weight: 800; color: var(--gold); letter-spacing: 0.5px; }
+    .intro-small { font-size: 0.82rem; font-weight: 400; font-style: italic; color: #b0b0c0; margin-top: 2px; margin-bottom: 12px; }
+    .intro-highlight { font-size: 1.3rem; font-weight: 900; color: var(--bright-red); letter-spacing: 1.5px; text-shadow: 0 0 12px rgba(229, 56, 59, 0.6); }
+
+    /* LISTA BUSTE VINTAGE */
+    .days-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    .envelope-card {
+      position: relative;
+      background: radial-gradient(circle at 50% 50%, #f3e5d8 0%, #d8c2b0 100%);
+      border-radius: 12px;
+      height: 72px;
+      display: flex;
+      align-items: center;
+      padding: 0 18px;
+      justify-content: space-between;
+      border: 1px solid #b8a290;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.6);
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .envelope-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: 
+        linear-gradient(135deg, transparent 48%, rgba(139, 105, 80, 0.22) 49%, rgba(139, 105, 80, 0.22) 51%, transparent 52%),
+        linear-gradient(225deg, transparent 48%, rgba(139, 105, 80, 0.22) 49%, rgba(139, 105, 80, 0.22) 51%, transparent 52%);
+      pointer-events: none;
+    }
+
+    .envelope-card.completed {
+      background: linear-gradient(135deg, var(--dark-red), var(--bright-red));
+      border-color: var(--bright-red);
+      box-shadow: 0 4px 15px rgba(229, 56, 59, 0.4);
+    }
+
+    .envelope-card.completed::before { display: none; }
+
+    .envelope-card.locked {
+      opacity: 0.55;
+      cursor: not-allowed;
+      filter: grayscale(0.6);
+    }
+
+    .envelope-date { font-weight: 900; font-size: 1.1rem; color: #4a3525; z-index: 2; }
+    .envelope-title { font-size: 0.95rem; font-weight: 800; color: #4a3525; z-index: 2; }
+
+    .envelope-card.completed .envelope-date,
+    .envelope-card.completed .envelope-title {
+      color: #ffffff;
+    }
+
+    /* SIGILLO DI CERALACCA */
+    .seal-box {
+      width: 44px;
+      height: 44px;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+
+    .seal-svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 3px 5px rgba(0,0,0,0.6));
+    }
+
+    /* OVERLAY SCURO */
+    .letter-overlay {
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.85);
+      backdrop-filter: blur(5px);
+      z-index: 14000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+
+    .letter-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* LETTERA PIEGATA */
+    .folded-letter {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.5) rotateX(20deg);
+      width: 85%;
+      max-width: 340px;
+      height: 220px;
+      background: linear-gradient(180deg, #f7f0e3 0%, #e6d8be 50%, #d8c6aa 100%);
+      border-radius: 6px;
+      border: 1px solid #c4b296;
+      box-shadow: 
+        0 25px 40px rgba(0,0,0,0.8),
+        inset 0 1px 3px rgba(255,255,255,0.8),
+        inset 0 -15px 20px rgba(0,0,0,0.08);
+      z-index: 15000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.4s ease;
+    }
+
+    .folded-letter::before {
+      content: "";
+      position: absolute;
+      top: 33%; left: 0; right: 0;
+      height: 2px;
+      background: rgba(0,0,0,0.12);
+      box-shadow: 0 1px 2px rgba(255,255,255,0.5);
+    }
+
+    .folded-letter::after {
+      content: "";
+      position: absolute;
+      top: 66%; left: 0; right: 0;
+      height: 2px;
+      background: rgba(0,0,0,0.12);
+      box-shadow: 0 1px 2px rgba(255,255,255,0.5);
+    }
+
+    .folded-letter.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, -50%) scale(1) rotateX(0deg);
+    }
+
+    .folded-letter-title {
+      font-size: 1.3rem;
+      font-weight: 900;
+      color: var(--dark-red);
+      margin-bottom: 8px;
+    }
+
+    .folded-letter-hint {
+      font-size: 0.88rem;
+      color: #5c4331;
+      font-weight: 700;
+      animation: blink 1.5s infinite;
+      margin-top: 15px;
+    }
+
+    /* LETTERA SPIEGATA COMPLETA */
+    .unfolded-letter {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.8);
+      width: 90%;
+      max-width: 380px;
+      max-height: 85%;
+      background: #fcf8f0;
+      color: #1a0f0f;
+      border-radius: 14px;
+      padding: 25px 20px;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.9), inset 0 0 40px rgba(184, 150, 120, 0.15);
+      z-index: 16000;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s ease;
+      border: 1px solid #d8c8b4;
+      overflow-y: auto;
+    }
+
+    .unfolded-letter.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .question-title { color: var(--primary-red); font-size: 1.1rem; font-weight: 800; text-transform: uppercase; margin-bottom: 12px; }
+    .question-body { font-size: 1.15rem; font-weight: 700; margin-bottom: 20px; line-height: 1.4; color: #2b1e1e; }
+
+    .options-grid { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+    .opt-btn {
+      background: #ffffff;
+      border: 2px solid #d4c5c5;
+      color: #2b1e1e;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 0.95rem;
+      text-align: left;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border 0.2s, background 0.2s;
+    }
+
+    .opt-btn.selected { border-color: var(--bright-red); background: rgba(229, 56, 59, 0.15); }
+
+    .confirm-btn {
+      background: var(--bright-red);
+      color: white;
+      border: none;
+      width: 100%;
+      border-radius: 12px;
+      padding: 15px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-top: 15px;
+      cursor: pointer;
+    }
+
+    .confirm-btn:disabled { opacity: 0.4; }
+
+    /* BOTTONE PREMIO FINALE */
+    .big-qmark-btn {
+      width: 100px;
+      height: 100px;
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      border-radius: 50%;
+      border: none;
+      color: #0b090a;
+      font-size: 3.5rem;
+      font-weight: 900;
+      box-shadow: 0 0 30px rgba(255, 183, 3, 0.6);
+      margin-top: 10px;
+      cursor: pointer;
+      animation: pulse 1.2s infinite alternate;
+    }
+
+    /* CONTENITORE COPPE SVG */
+    .trophy-container {
+      width: 140px;
+      height: 140px;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .trophy-svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 10px 15px rgba(0,0,0,0.6));
+    }
+
+    .prize-title-text { font-size: 1.6rem; color: var(--gold); font-weight: 800; margin-bottom: 10px; }
+    .prize-desc-text { font-size: 1.15rem; line-height: 1.5; color: #d0d0e0; }
+
+    /* RULLO DI TAMBURI MODERATO */
+    .drumroll-anim {
+      font-size: 1.5rem;
+      color: var(--gold);
+      font-weight: bold;
+      animation: shake 0.12s infinite alternate;
+    }
+
+    @keyframes shake {
+      0% { transform: translateY(-2px); }
+      100% { transform: translateY(2px); }
+    }
+
+    /* SCHERMATA FINALE DEDICA */
+    .final-love-box {
+      font-size: 1.15rem;
+      line-height: 1.8;
+      color: #ffffff;
+      white-space: pre-line;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-viewport">
+
+  <!-- SIPARIO TEATRALE INIZIALE -->
+  <div id="curtain" class="curtain-container" onclick="openInitialCurtain()">
+    <div class="curtain-panel curtain-left"></div>
+    <div class="curtain-panel curtain-right"></div>
+    <div id="curtain-text-box" class="curtain-text">
+      <span id="curtain-title-text">BENVENUTA!</span>
+      <div class="tap-hint-white">Clicca per continuare</div>
+    </div>
+  </div>
+
+  <!-- SCHERMATA 1: INTRO TYPEWRITER -->
+  <div id="screen-intro" class="screen" onclick="handleIntroTap()">
+    <div class="typewriter-box" id="typewriter-text"></div>
+    <div id="intro-tap-hint" class="tap-hint-white hidden" style="color: #a0a0b0;">Clicca per continuare</div>
+  </div>
+
+  <!-- SCHERMATA 2: LISTA BUSTE DA LETTERA -->
+  <div id="screen-dashboard" class="screen hidden">
+    <h2 style="margin: 0 0 5px 0; font-size: 1.4rem;">I Tuoi 5 Giorni</h2>
+    <p style="font-size: 0.85rem; color: #a0a0b0; margin-bottom: 10px;">Clicca sulla busta per aprire la lettera!</p>
+
+    <div class="days-list" id="days-list-container"></div>
+
+    <div id="prize-trigger-box" class="hidden" style="margin-top: 10px;">
+      <button class="big-qmark-btn" onclick="startDrumrollSequence()">?</button>
+      <div style="font-size: 0.9rem; color: var(--gold); font-weight: 700; margin-top: 5px;">SCOPRI IL TUO PREMIO</div>
+    </div>
+  </div>
+
+  <!-- OVERLAY SFONDO SCURO -->
+  <div id="letter-overlay" class="letter-overlay"></div>
+
+  <!-- PASSO 1: LETTERA PIEGATA CHE SFILA IN PRIMO PIANO -->
+  <div id="folded-letter" class="folded-letter" onclick="unfoldLetter()">
+    <div class="folded-letter-title" id="folded-title">13/08 - DOMANDA 1</div>
+    <div style="font-size: 0.95rem; color: #4a3525; font-style: italic; font-weight: 600;">Messaggio Sigillato 💌</div>
+    <div class="folded-letter-hint">Clicca per spiegare il foglio! ➔</div>
+  </div>
+
+  <!-- PASSO 2: LETTERA APERTA COMPLETA CON IL QUIZ -->
+  <div id="unfolded-letter" class="unfolded-letter">
+    <div>
+      <div class="question-title" id="q-date-title">13/08 - DOMANDA 1</div>
+      <div class="question-body" id="q-text-content">Testo della domanda...</div>
+      <div class="options-grid" id="q-options-container"></div>
+    </div>
+    <button id="q-submit-btn" class="confirm-btn" disabled onclick="confirmAnswer()">Conferma e Riponi nella Busta</button>
+  </div>
+
+  <!-- SCHERMATA 4: ANIMAZIONE DRUMROLL -->
+  <div id="screen-drumroll" class="screen hidden">
+    <div class="drumroll-anim">🥁 RULLO DI TAMBURI... 🥁</div>
+    <p style="margin-top: 15px; color: #a0a0b0;">Calcolo del punteggio e svelamento in corso...</p>
+  </div>
+
+  <!-- SCHERMATA 5: RISULTATO FINALE PREMIO -->
+  <div id="screen-prize" class="screen hidden">
+    <div id="prize-trophy-box" class="trophy-container"></div>
+    <div id="prize-score" style="color: #a0a0b0; font-weight: 600; margin-bottom: 5px;">Punteggio: 5/5</div>
+    <div id="prize-title" class="prize-title-text">CENA + ME</div>
+    <div id="prize-desc" class="prize-desc-text">Cena in un posto a tua scelta + me a tua completa disposizione per tutta la serata!</div>
+
+    <div class="tap-hint-white" style="margin-top: 35px; cursor: pointer;" onclick="goToFinalLoveScreen()">
+      Clicca qui per continuare ➔
+    </div>
+  </div>
+
+  <!-- SCHERMATA 6: MESSAGGIO DI RINGRAZIAMENTO FINALE -->
+  <div id="screen-final-love" class="screen hidden">
+    <div class="final-love-box">
+Grazie per aver partecipato alla prima 
+(e speriamo non ultima) edizione di
+
+<b>CHI VUOL ESSERE MILIO-AMATO!</b>
+
+alla prossima!
+
+
+
+<span style="font-size: 2rem; color: var(--bright-red); font-weight: 900; text-shadow: 0 0 15px rgba(229, 56, 59, 0.6);">p.s.
+
+ti amo ❤️</span>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const questions = [
+    {
+      dayNum: 13,
+      dateLabel: "13/08",
+      qTitle: "Domanda 1",
+      text: "Qual è l'unico alimento che non va mai a male e che è stato trovato ancora commestibile nelle tombe dei Faraoni?",
+      options: ["A) Il miele", "B) L'olio d'oliva", "C) Il riso", "D) Il sale da cucina"],
+      correct: 0
+    },
+    {
+      dayNum: 14,
+      dateLabel: "14/08",
+      qTitle: "Domanda 2",
+      text: "Quale tra questi animali NON può saltare fisicamente?",
+      options: ["A) L'ippopotamo", "B) L'elefante", "C) Il bradipo", "D) Il rinoceronte"],
+      correct: 1
+    },
+    {
+      dayNum: 15,
+      dateLabel: "15/08",
+      qTitle: "Domanda 3",
+      text: "In quale città si trovano più di 2.300 ponti (più di Venezia e Amsterdam messe insieme)?",
+      options: ["A) Amburgo", "B) Pittsburgh", "C) Birmingham", "D) Roma"],
+      correct: 0
+    },
+    {
+      dayNum: 16,
+      dateLabel: "16/08",
+      qTitle: "Domanda 4",
+      text: "Qual è la durata media stimata di un abbraccio per rilasciare ossitocina e ridurre lo stress?",
+      options: ["A) 5 secondi", "B) 20 secondi", "C) 1 minuto", "D) Dipende da chi ti abbraccia"],
+      correct: 1
+    },
+    {
+      dayNum: 17,
+      dateLabel: "17/08",
+      qTitle: "Domanda 5",
+      text: "Qual è l'ormone noto come 'ormone dell'amore' che il cervello rilascia quando ci si riabbraccia?",
+      options: ["A) Cortisolo", "B) Ossitocina", "C) Adrenalina", "D) Melatonina"],
+      correct: 1
+    }
+  ];
+
+  const svgWaxSealIntact = `
+    <svg class="seal-svg" viewBox="0 0 100 100">
+      <path d="M 50,5 C 65,3 85,12 92,28 C 98,45 92,72 82,88 C 68,98 32,98 18,88 C 5,75 2,42 8,25 C 18,8 35,7 50,5 Z" fill="url(#waxGrad)" stroke="#3a0205" stroke-width="2"/>
+      <circle cx="50" cy="50" r="32" fill="none" stroke="#70090c" stroke-width="3" opacity="0.6"/>
+      <circle cx="50" cy="50" r="30" fill="none" stroke="#ff8585" stroke-width="1.5" opacity="0.4"/>
+      <path d="M 50,62 C 50,62 33,48 33,38 C 33,31 39,26 45,28 C 48,29 50,32 50,32 C 50,32 52,29 55,28 C 61,26 67,31 67,38 C 67,48 50,62 50,62 Z" fill="#8f0c11" stroke="#ff9e9e" stroke-width="1.5"/>
+      <defs>
+        <radialGradient id="waxGrad" cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#ff4d4d"/>
+          <stop offset="40%" stop-color="#d61c20"/>
+          <stop offset="85%" stop-color="#7a080b"/>
+          <stop offset="100%" stop-color="#3a0205"/>
+        </radialGradient>
+      </defs>
+    </svg>`;
+
+  const svgWaxSealBroken = `
+    <svg class="seal-svg" viewBox="0 0 100 100" opacity="0.7">
+      <path d="M 50,5 C 65,3 85,12 92,28 C 95,40 90,60 82,88 C 68,98 52,90 48,70 L 52,50 L 45,30 Z" fill="#7a080b" stroke="#3a0205" stroke-width="1.5"/>
+      <path d="M 50,5 C 35,7 18,8 8,25 C 2,42 5,75 18,88 C 32,98 44,90 46,70 L 50,50 L 43,30 Z" fill="#580808" stroke="#3a0205" stroke-width="1.5"/>
+    </svg>`;
+
+  const svgGoldTrophy = `
+    <svg class="trophy-svg" viewBox="0 0 100 100">
+      <path d="M 30,15 L 70,15 L 65,55 C 65,65 55,70 50,70 C 45,70 35,65 35,55 Z" fill="url(#goldGrad)" stroke="#d4af37" stroke-width="2"/>
+      <path d="M 30,20 C 15,20 15,40 32,42" fill="none" stroke="#ffd166" stroke-width="4" stroke-linecap="round"/>
+      <path d="M 70,20 C 85,20 85,40 68,42" fill="none" stroke="#ffd166" stroke-width="4" stroke-linecap="round"/>
+      <rect x="46" y="70" width="8" height="15" fill="#f39c12"/>
+      <rect x="30" y="85" width="40" height="10" rx="3" fill="#2c3e50"/>
+      <polygon points="50,22 53,30 61,30 54,35 57,43 50,38 43,43 46,35 39,30 47,30" fill="#ffffff" opacity="0.9"/>
+      <defs>
+        <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#ffe066"/>
+          <stop offset="50%" stop-color="#ffb703"/>
+          <stop offset="100%" stop-color="#fb8500"/>
+        </linearGradient>
+      </defs>
+    </svg>`;
+
+  const svgSilverTrophy = `
+    <svg class="trophy-svg" viewBox="0 0 100 100">
+      <path d="M 30,15 L 70,15 L 65,55 C 65,65 55,70 50,70 C 45,70 35,65 35,55 Z" fill="url(#silverGrad)" stroke="#999" stroke-width="2"/>
+      <path d="M 30,20 C 15,20 15,40 32,42" fill="none" stroke="#e0e0e0" stroke-width="4" stroke-linecap="round"/>
+      <path d="M 70,20 C 85,20 85,40 68,42" fill="none" stroke="#e0e0e0" stroke-width="4" stroke-linecap="round"/>
+      <rect x="46" y="70" width="8" height="15" fill="#bdc3c7"/>
+      <rect x="30" y="85" width="40" height="10" rx="3" fill="#2c3e50"/>
+      <defs>
+        <linearGradient id="silverGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="50%" stop-color="#bdc3c7"/>
+          <stop offset="100%" stop-color="#7f8c8d"/>
+        </linearGradient>
+      </defs>
+    </svg>`;
+
+  const svgBronzeTrophy = `
+    <svg class="trophy-svg" viewBox="0 0 100 100">
+      <path d="M 30,15 L 70,15 L 65,55 C 65,65 55,70 50,70 C 45,70 35,65 35,55 Z" fill="url(#bronzeGrad)" stroke="#6e3b12" stroke-width="2"/>
+      <path d="M 30,20 C 15,20 15,40 32,42" fill="none" stroke="#cd7f32" stroke-width="4" stroke-linecap="round"/>
+      <path d="M 70,20 C 85,20 85,40 68,42" fill="none" stroke="#cd7f32" stroke-width="4" stroke-linecap="round"/>
+      <rect x="46" y="70" width="8" height="15" fill="#8c531b"/>
+      <rect x="30" y="85" width="40" height="10" rx="3" fill="#2c3e50"/>
+      <defs>
+        <linearGradient id="bronzeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#e69c67"/>
+          <stop offset="50%" stop-color="#cd7f32"/>
+          <stop offset="100%" stop-color="#6e3b12"/>
+        </linearGradient>
+      </defs>
+    </svg>`;
+
+  const svgCardboardTrophy = `
+    <svg class="trophy-svg" viewBox="0 0 100 100">
+      <path d="M 28,20 L 72,20 L 66,55 C 66,62 58,68 50,68 C 42,68 34,62 34,55 Z" fill="#b08968" stroke="#6f4e37" stroke-width="2.5"/>
+      <path d="M 28,20 L 50,30 L 72,20" fill="#ddb892" stroke="#6f4e37" stroke-width="1.5"/>
+      <path d="M 28,25 C 12,25 12,45 31,46" fill="none" stroke="#8d5b4c" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M 72,25 C 88,25 88,45 69,46" fill="none" stroke="#8d5b4c" stroke-width="3.5" stroke-linecap="round"/>
+      <rect x="46" y="68" width="8" height="14" fill="#8d5b4c"/>
+      <rect x="28" y="82" width="44" height="10" rx="3" fill="#5c3a21" stroke="#3d2312" stroke-width="2"/>
+      <rect x="40" y="38" width="20" height="22" fill="#e6ccb2" opacity="0.85" transform="rotate(-5 50 49)"/>
+      <text x="50" y="52" font-size="6" font-weight="900" fill="#5c3a21" text-anchor="middle" letter-spacing="0.5">CARTONE</text>
+    </svg>`;
+
+  let selectedOption = null;
+  let activeQuestionIndex = null;
+  let typewriterFinished = false;
+  let initialCurtainOpened = false;
+
+  const introSegments = [
+    { text: "BENVENUTA A \nCHI VUOL ESSERE MILIO-AMATO!\n\n", class: "intro-main" },
+    { text: "5 GIORNI, 5 DOMANDE, 1 VINCITORE\n", class: "intro-sub" },
+    { text: "anche perchè c'è un solo partecipante...\n\n", class: "intro-small" },
+    { text: "COSA VINCERAI???", class: "intro-highlight" }
+  ];
+
+  function initCurtainTitle() {
+    const hasVisited = localStorage.getItem('milio_visited') === 'true';
+    const titleElem = document.getElementById('curtain-title-text');
+    if (titleElem) {
+      titleElem.innerText = hasVisited ? "BENTORNATA!" : "BENVENUTA!";
+    }
+  }
+
+  function openInitialCurtain() {
+    if(initialCurtainOpened) return;
+    initialCurtainOpened = true;
+
+    const hasVisited = localStorage.getItem('milio_visited') === 'true';
+
+    document.getElementById('curtain-text-box').style.opacity = '0';
+    document.getElementById('curtain').classList.add('open');
+
+    setTimeout(() => {
+      document.getElementById('curtain').style.pointerEvents = 'none';
+      if (hasVisited) {
+        renderDashboard();
+        showScreen('screen-dashboard');
+      } else {
+        startTypewriter();
+      }
+    }, 800);
+  }
+
+  function animateCurtain(callback) {
+    const curtain = document.getElementById('curtain');
+    curtain.style.pointerEvents = 'auto';
+    curtain.classList.remove('open');
+    
+    setTimeout(() => {
+      if(callback) callback();
+      setTimeout(() => {
+        curtain.classList.add('open');
+        setTimeout(() => {
+          curtain.style.pointerEvents = 'none';
+        }, 800);
+      }, 300);
+    }, 800);
+  }
+
+  function showScreen(screenId) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+    document.getElementById(screenId).classList.remove('hidden');
+  }
+
+  function startTypewriter() {
+    const box = document.getElementById('typewriter-text');
+    const hint = document.getElementById('intro-tap-hint');
+    box.innerHTML = "";
+    hint.classList.add('hidden');
+    typewriterFinished = false;
+
+    let segIndex = 0;
+    let charIndex = 0;
+
+    const spans = introSegments.map(seg => {
+      const span = document.createElement('span');
+      if (seg.class) span.className = seg.class;
+      box.appendChild(span);
+      return span;
+    });
+
+    function type() {
+      if (segIndex < introSegments.length) {
+        const currentSeg = introSegments[segIndex];
+        if (charIndex < currentSeg.text.length) {
+          spans[segIndex].textContent += currentSeg.text.charAt(charIndex);
+          charIndex++;
+          setTimeout(type, 35);
+        } else {
+          segIndex++;
+          charIndex = 0;
+          setTimeout(type, 35);
+        }
+      } else {
+        typewriterFinished = true;
+        hint.classList.remove('hidden');
+      }
+    }
+    type();
+  }
+
+  function handleIntroTap() {
+    if(!typewriterFinished) return;
+    localStorage.setItem('milio_visited', 'true');
+    animateCurtain(() => {
+      renderDashboard();
+      showScreen('screen-dashboard');
+    });
+  }
+
+  function getToday() {
+    return new Date().getDate();
+  }
+
+  function renderDashboard() {
+    const container = document.getElementById('days-list-container');
+    container.innerHTML = "";
+
+    const today = getToday();
+    const userAnswers = JSON.parse(localStorage.getItem('milio_answers') || '{}');
+    const openedEnvelopes = JSON.parse(localStorage.getItem('milio_opened_envelopes') || '{}');
+
+    let completedCount = 0;
+
+    questions.forEach((q, idx) => {
+      const isCompleted = userAnswers[q.dayNum] !== undefined;
+      const isAvailable = q.dayNum <= today;
+      const isOpened = openedEnvelopes[q.dayNum] === true;
+
+      if(isCompleted) completedCount++;
+
+      const card = document.createElement('div');
+      card.className = `envelope-card ${isCompleted ? 'completed' : ''} ${!isAvailable ? 'locked' : ''}`;
+
+      card.innerHTML = `
+        <div class="envelope-date">${q.dateLabel}</div>
+        <div class="envelope-title">${q.qTitle} ${isCompleted ? '✓' : ''}</div>
+        <div class="seal-box" id="seal-${q.dayNum}">
+          ${isOpened ? svgWaxSealBroken : svgWaxSealIntact}
+        </div>
+      `;
+
+      if (isAvailable) {
+        card.onclick = () => triggerEnvelopeAnimation(idx);
+      }
+
+      container.appendChild(card);
+    });
+
+    const prizeTrigger = document.getElementById('prize-trigger-box');
+    if (completedCount === 5 || (today >= 17 && completedCount === 5)) {
+      prizeTrigger.classList.remove('hidden');
+    } else {
+      prizeTrigger.classList.add('hidden');
+    }
+  }
+
+  function triggerEnvelopeAnimation(idx) {
+    activeQuestionIndex = idx;
+    const q = questions[idx];
+
+    let openedEnvelopes = JSON.parse(localStorage.getItem('milio_opened_envelopes') || '{}');
+    const sealBox = document.getElementById(`seal-${q.dayNum}`);
+
+    if (sealBox && !openedEnvelopes[q.dayNum]) {
+      sealBox.style.transform = "scale(1.3) rotate(20deg)";
+      sealBox.style.opacity = "0.3";
+      openedEnvelopes[q.dayNum] = true;
+      localStorage.setItem('milio_opened_envelopes', JSON.stringify(openedEnvelopes));
+    }
+
+    document.getElementById('folded-title').innerText = `${q.dateLabel} - ${q.qTitle.toUpperCase()}`;
+
+    document.getElementById('letter-overlay').classList.add('active');
+    setTimeout(() => {
+      document.getElementById('folded-letter').classList.add('active');
+    }, 150);
+  }
+
+  function unfoldLetter() {
+    const q = questions[activeQuestionIndex];
+
+    document.getElementById('q-date-title').innerText = `${q.dateLabel} - ${q.qTitle.toUpperCase()}`;
+    document.getElementById('q-text-content').innerText = q.text;
+
+    const optContainer = document.getElementById('q-options-container');
+    optContainer.innerHTML = "";
+    selectedOption = null;
+
+    let userAnswers = JSON.parse(localStorage.getItem('milio_answers') || '{}');
+    const prevAnswer = userAnswers[q.dayNum];
+
+    document.getElementById('q-submit-btn').disabled = (prevAnswer === undefined);
+
+    q.options.forEach((opt, oIdx) => {
+      const btn = document.createElement('button');
+      btn.className = `opt-btn ${prevAnswer === oIdx ? 'selected' : ''}`;
+      btn.innerText = opt;
+      btn.onclick = () => {
+        document.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        selectedOption = oIdx;
+        document.getElementById('q-submit-btn').disabled = false;
+      };
+      optContainer.appendChild(btn);
+    });
+
+    document.getElementById('folded-letter').classList.remove('active');
+    setTimeout(() => {
+      document.getElementById('unfolded-letter').classList.add('active');
+    }, 200);
+  }
+
+  function confirmAnswer() {
+    const q = questions[activeQuestionIndex];
+
+    if (selectedOption !== null) {
+      let userAnswers = JSON.parse(localStorage.getItem('milio_answers') || '{}');
+      userAnswers[q.dayNum] = selectedOption;
+      localStorage.setItem('milio_answers', JSON.stringify(userAnswers));
+    }
+
+    document.getElementById('unfolded-letter').classList.remove('active');
+    document.getElementById('letter-overlay').classList.remove('active');
+
+    setTimeout(() => {
+      renderDashboard();
+    }, 350);
+  }
+
+  function startDrumrollSequence() {
+    animateCurtain(() => {
+      showScreen('screen-drumroll');
+      playAudioDrumroll();
+
+      setTimeout(() => {
+        showFinalPrize();
+      }, 2800);
+    });
+  }
+
+  function showFinalPrize() {
+    let score = 0;
+    let userAnswers = JSON.parse(localStorage.getItem('milio_answers') || '{}');
+    questions.forEach(q => {
+      if(userAnswers[q.dayNum] === q.correct) score++;
+    });
+
+    document.getElementById('prize-score').innerText = `Punteggio Finale: ${score} / 5`;
+
+    let svgTrophy = svgCardboardTrophy;
+    let title = "COPPA DI CARTONE (0/5)";
+    let desc = "Un abbraccione e un bacetto!";
+
+    if (score === 5) {
+      svgTrophy = svgGoldTrophy;
+      title = "COPPA D'ORO (5/5)";
+      desc = "Cena in un posto a tua scelta + me a tua completa disposizione per tutta la serata!";
+    } else if (score >= 3) {
+      svgTrophy = svgSilverTrophy;
+      title = "COPPA D'ARGENTO (3-4/5)";
+      desc = "Coccole e grattini illimitati quando vuoi ovunque siamo!";
+    } else if (score >= 1) {
+      svgTrophy = svgBronzeTrophy;
+      title = "COPPA DI BRONZO (1-2/5)";
+      desc = "Ti preparo qualcosa a tua scelta!";
+    }
+
+    document.getElementById('prize-trophy-box').innerHTML = svgTrophy;
+    document.getElementById('prize-title').innerText = title;
+    document.getElementById('prize-desc').innerText = desc;
+
+    playFanfareAudio();
+
+    animateCurtain(() => {
+      showScreen('screen-prize');
+      confetti({ particleCount: 150, spread: 80, origin: { y: 0.6 } });
+    });
+  }
+
+  function goToFinalLoveScreen() {
+    animateCurtain(() => {
+      showScreen('screen-final-love');
+      confetti({ particleCount: 100, spread: 60, origin: { y: 0.5 } });
+    });
+  }
+
+  function playAudioDrumroll() {
+    try {
+      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      for (let i = 0; i < 30; i++) {
+        setTimeout(() => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(90 + Math.random() * 50, audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.05);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.05);
+        }, i * 90);
+      }
+    } catch(e){}
+  }
+
+  function playFanfareAudio() {
+    try {
+      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const notes = [261.63, 329.63, 392.00, 523.25];
+      notes.forEach((freq, idx) => {
+        setTimeout(() => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.3);
+        }, idx * 120);
+      });
+    } catch(e){}
+  }
+
+  initCurtainTitle();
+</script>
+
+</body>
+</html>
